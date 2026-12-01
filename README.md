@@ -170,6 +170,12 @@ For development environment requirements, initialization configurations, and sta
 
 Dependency versions are subject to the build and configuration files of the release being used.
 
+## Other open-source projects from Qiantong Tech
+
+- [qData](https://github.com/qiantongtech/qData) - A lightweight, easy-to-use, AI-native open-source data platform
+- [qData-mdm](https://github.com/qiantongtech/qData-mdm) - An open-source master data management platform for unified coding and cross-system data sharing
+- [qOntology](https://github.com/qiantongtech/qOntology) - An open-source ontology engineering platform for business semantic modeling
+- [qKnow](https://github.com/qiantongtech/qKnow) - An open-source platform for building knowledge-enhanced AI agents
 
 ## QQ Community
 
