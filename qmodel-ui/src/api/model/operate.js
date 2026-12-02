@@ -1,19 +1,25 @@
 /*
- * Copyright © 2026-present Jiangsu Qiantong Technology Co., Ltd.
- *  
- * This file is part of qModel Module Platform (Open Source Edition).
- *  
- * qModel is licensed under Apache License 2.0 with additional qModel terms.
- * You may use qModel for commercial purposes, but you may not remove, hide,
- * modify, or replace the qModel logo, copyright notices, license notices,
- * or attribution information without a separate commercial license.
- *  
- * White-label use, OEM distribution, rebranding, or presenting qModel as
- * another product requires separate commercial authorization from
+ * This file is part of qModel.
+ *
+ * Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
+ *
+ * Use, reproduction, modification, and distribution of this file are
+ * subject to the terms of the LICENSE file in the project root directory.
+ *
+ * For both commercial and non-commercial use, you must comply with the
+ * requirements in LICENSE to retain the qModel logo, copyright notices,
+ * license notices, and attribution information. Any removal, concealment,
+ * obscuring, replacement, or modification of such marks or notices requires
+ * a separate commercial license obtained in advance from
  * Jiangsu Qiantong Technology Co., Ltd.
- *  
- * Business License: `https://qmodel.tech/`
- * See the LICENSE file in the project root for full license information.
+ *
+ * When reproducing, modifying, or distributing this file or derivative
+ * source code, you must retain this file header notice in its entirety.
+ *
+ * This notice is a summary of the license terms. The LICENSE file governs
+ * the specific rights and obligations.
+ *
+ * Commercial licensing inquiries: `https://qmodel.tech/`
  */
 
 import request from '@/utils/request'
@@ -35,7 +41,7 @@ export function getOperate(id) {
   })
 }
 
-// 新增模型历史管理 
+// 新增模型历史管理
 export function addOperate(data) {
   return request({
     url: '/model/operate',
@@ -44,7 +50,7 @@ export function addOperate(data) {
   })
 }
 
-// 修改模型历史管理 
+// 修改模型历史管理
 export function updateOperate(data) {
   return request({
     url: '/model/operate',
@@ -53,7 +59,7 @@ export function updateOperate(data) {
   })
 }
 
-// 删除模型历史管理 
+// 删除模型历史管理
 export function delOperate(id) {
   return request({
     url: '/model/operate/' + id,

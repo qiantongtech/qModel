@@ -1,19 +1,25 @@
 /*
- * Copyright © 2026-present Jiangsu Qiantong Technology Co., Ltd.
- *  
- * This file is part of qModel Module Platform (Open Source Edition).
- *  
- * qModel is licensed under Apache License 2.0 with additional qModel terms.
- * You may use qModel for commercial purposes, but you may not remove, hide,
- * modify, or replace the qModel logo, copyright notices, license notices,
- * or attribution information without a separate commercial license.
- *  
- * White-label use, OEM distribution, rebranding, or presenting qModel as
- * another product requires separate commercial authorization from
+ * This file is part of qModel.
+ *
+ * Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
+ *
+ * Use, reproduction, modification, and distribution of this file are
+ * subject to the terms of the LICENSE file in the project root directory.
+ *
+ * For both commercial and non-commercial use, you must comply with the
+ * requirements in LICENSE to retain the qModel logo, copyright notices,
+ * license notices, and attribution information. Any removal, concealment,
+ * obscuring, replacement, or modification of such marks or notices requires
+ * a separate commercial license obtained in advance from
  * Jiangsu Qiantong Technology Co., Ltd.
- *  
- * Business License: `https://qmodel.tech/`
- * See the LICENSE file in the project root for full license information.
+ *
+ * When reproducing, modifying, or distributing this file or derivative
+ * source code, you must retain this file header notice in its entirety.
+ *
+ * This notice is a summary of the license terms. The LICENSE file governs
+ * the specific rights and obligations.
+ *
+ * Commercial licensing inquiries: `https://qmodel.tech/`
  */
 
 package tech.qiantong.qmodel.module.model.service.modelReconstitution.impl;
@@ -230,28 +236,28 @@ public class ModelReconstitutionServiceImpl  extends ServiceImpl<ModelReconstitu
     @Override
     public List<FileItemDO> getFileList(String reqJsonStr) {
         List<FileItemDO> fileList = new ArrayList<>();
-        
+
         try {
             // 解析请求JSON字符串
             String localPath = AniviaConfig.getProfile();
             String downloadPath = localPath + StringUtils.substringAfter(
                     JSONObject.parseObject(reqJsonStr).getString("fileUrl"), Constants.RESOURCE_PREFIX
             );
-            
+
             // 解压文件
             File unzip = ZipUtil.unzip(downloadPath);
 
             log.info("Unzip file exists: {}", unzip.exists());
             log.info("Unzip file path: {}", unzip.getAbsolutePath());
-            
+
             if (!unzip.exists()) {
                 log.error("解压文件不存在: {}", downloadPath);
                 return fileList; // 返回空列表
             }
-            
+
             // 读取所有文件
             List<File> originalFileList = FileUtil.loopFiles(unzip);
-            
+
             for (File file : originalFileList) {
                 // 根据压缩包绝对路径，获取解压后的文件的相对路径
                 String absolutePath = unzip.getAbsolutePath();
@@ -260,18 +266,18 @@ public class ModelReconstitutionServiceImpl  extends ServiceImpl<ModelReconstitu
 
                 // 构建文件路径树，用于前台展示
                 List<FileItemDO> curFileList = fileList;
-                
+
                 // 根据分隔符辨别文件路径，构建父级文件夹目录
                 String[] pathParts = filePath.split("/");
-                
+
                 for (int i = 0; i < pathParts.length; i++) {
                     String curPath = pathParts[i];
-                    
+
                     // 跳过空路径部分
                     if (curPath.isEmpty()) {
                         continue;
                     }
-                    
+
                     // 如果是最后一个，则应该是文件名，直接存储展示
                     if (i == pathParts.length - 1) {
                         FileItemDO fileItem = new FileItemDO(curPath);
@@ -287,13 +293,13 @@ public class ModelReconstitutionServiceImpl  extends ServiceImpl<ModelReconstitu
             log.error("处理文件列表时发生异常", e);
             // 返回空列表而不是抛出异常，避免影响前端体验
         }
-        
+
         return fileList;
     }
-    
+
     /**
      * 查找或创建文件夹节点
-     * 
+     *
      * @param fileList 当前层级的文件列表
      * @param folderName 文件夹名称
      * @return 对应的文件夹对象
@@ -308,7 +314,7 @@ public class ModelReconstitutionServiceImpl  extends ServiceImpl<ModelReconstitu
                 return item;
             }
         }
-        
+
         // 如果没找到，创建新的文件夹节点
         FileItemDO newFolder = new FileItemDO(folderName, new ArrayList<>());
         fileList.add(newFolder);
