@@ -19,7 +19,7 @@
  * This notice is a summary of the license terms. The LICENSE file governs
  * the specific rights and obligations.
  *
- * Commercial licensing inquiries: `https://qmodel.tech/`
+ * Commercial licensing inquiries: `https://docs.qmodel.tech/business/policy.html`
  */
 
 INSERT INTO `system_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `route_name`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`) VALUES (2339, 'API管理', 0, 80, 'data/api', 'model/modelData/api/index', NULL, 1, 0, NULL, 'C', '0', '0', 'model:modelData:dataapi:list', 'apigl', 'admin', '2026-08-19 15:09:29', '超级管理员', '2026-08-21 09:09:14', 'API管理菜单');

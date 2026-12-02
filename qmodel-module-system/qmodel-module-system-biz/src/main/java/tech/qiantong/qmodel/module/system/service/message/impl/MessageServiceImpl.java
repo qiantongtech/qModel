@@ -19,7 +19,7 @@
  * This notice is a summary of the license terms. The LICENSE file governs
  * the specific rights and obligations.
  *
- * Commercial licensing inquiries: `https://qmodel.tech/`
+ * Commercial licensing inquiries: `https://docs.qmodel.tech/business/policy.html`
  */
 
 package tech.qiantong.qmodel.module.system.service.message.impl;

@@ -20,7 +20,7 @@
 # This notice is a summary of the license terms. The LICENSE file governs
 # the specific rights and obligations.
 #
-# Commercial licensing inquiries: `https://qmodel.tech/`
+# Commercial licensing inquiries: `https://docs.qmodel.tech/business/policy.html`
 
 # 前置步骤：
 # sql更新脚本已在数据库中执行

@@ -19,7 +19,7 @@
  * This notice is a summary of the license terms. The LICENSE file governs
  * the specific rights and obligations.
  *
- * Commercial licensing inquiries: `https://qmodel.tech/`
+ * Commercial licensing inquiries: `https://docs.qmodel.tech/business/policy.html`
  */
 
 -- 注意！以下是 MySql 写法，如是达梦、人大金仓数据库需要先执行 “菜单 SQL” 查询 ID，再调整剩余 SQL 中的 @parentId 为刚刚生成的 ID 即可。

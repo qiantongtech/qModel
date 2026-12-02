@@ -19,7 +19,7 @@
  * This notice is a summary of the license terms. The LICENSE file governs
  * the specific rights and obligations.
  *
- * Commercial licensing inquiries: `https://qmodel.tech/`
+ * Commercial licensing inquiries: `https://docs.qmodel.tech/business/policy.html`
  */
 
 INSERT INTO `system_notice` VALUES (20, 'qModel v1.4.1 正式发布', '2', NULL, '0', '超级管理员', '2026-11-20 16:28:02', NULL, NULL, NULL);

@@ -19,7 +19,7 @@
   This notice is a summary of the license terms. The LICENSE file governs
   the specific rights and obligations.
 
-  Commercial licensing inquiries: `https://qmodel.tech/`
+  Commercial licensing inquiries: `https://docs.qmodel.tech/business/policy.html`
 -->
 
 <!-- 此组件是会返回文件名称和文件地址，因此要使用此组件，数据表中必须有文件地址和文件名称的字段 -->
