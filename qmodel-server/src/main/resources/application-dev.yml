@@ -7,9 +7,9 @@ spring:
   # redis 配置
   redis:
     # 地址
-    host: 192.168.1.28
+    host: 127.0.0.1
     # 端口，默认为6379
-    port: 6378
+    port: 6379
     # 数据库索引
     database: 0
     # 密码
@@ -89,11 +89,11 @@ mysql:
   # JDBC驱动类名
   driver-class-name: com.mysql.cj.jdbc.Driver
   # 主库JDBC连接URL
-  url: jdbc:mysql://192.168.1.28:3306/qmodel_demo?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+  url: jdbc:mysql://127.0.0.1:3306/qmodel_demo?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
   # 主库用户名
-  username: root
+  username:
   # 主库密码
-  password: 123456
+  password:
 
 # 达梦配置文件
 dm8:
