@@ -545,79 +545,6 @@
       </template>
     </el-dialog>
 
-    <!-- 数据 API 选择 -->
-    <el-dialog
-      v-model="apiSelectorOpen"
-      width="800px"
-      class="dialog"
-      :append-to="$refs['app-container']"
-      destroy-on-close
-    >
-      <template #header="{ close, titleId, titleClass }">
-        <span role="heading" aria-level="2" class="el-dialog__title">
-          选择数据 API
-        </span>
-      </template>
-      <el-form :inline="true" :model="apiQuery" class="api-selector-form btn-style" @submit.prevent>
-        <el-form-item label="API 名称">
-          <el-input v-model="apiQuery.name" clearable placeholder="请输入 API 名称" class="el-form-input-width" @keyup.enter="loadApiOptions" />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" plain @click="loadApiOptions">
-            <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-          </el-button>
-        </el-form-item>
-      </el-form>
-      <el-table
-        ref="apiTableRef"
-        v-loading="apiLoading"
-        :data="apiOptions"
-        highlight-current-row
-        row-key="id"
-        stripe
-        @row-click="handleApiSelect"
-      >
-        <el-table-column
-          label="编号"
-          align="center"
-          prop="id"
-          width="80"
-          :show-overflow-tooltip="{ effect: 'light' }"
-          sortable="custom"
-          :sort-orders="['descending', 'ascending']"
-        />
-        <el-table-column label="API 名称" prop="name" min-width="170" :show-overflow-tooltip="{ effect: 'light' }" />
-        <el-table-column label="用途" prop="description" min-width="220" :show-overflow-tooltip="{ effect: 'light' }">
-          <template #default="scope">{{ scope.row.description || scope.row.remark || '-' }}</template>
-        </el-table-column>
-        <el-table-column label="请求地址" prop="apiUrl" min-width="230" :show-overflow-tooltip="{ effect: 'light' }" />
-        <el-table-column label="请求方式" prop="requestMethod" width="110" align="center">
-          <template #default="scope">
-            <dict-tag :options="requestMethodOptions" :value="scope.row.requestMethod" />
-          </template>
-        </el-table-column>
-
-        <template #empty>
-          <div class="emptyBg">
-            <img src="@/assets/system/images/no_data/noData.png" alt="" />
-            <p>暂无可用 API</p>
-          </div>
-        </template>
-      </el-table>
-      <pagination
-        v-show="apiTotal > 0"
-        :total="apiTotal"
-        v-model:page="apiQuery.pageNum"
-        v-model:limit="apiQuery.pageSize"
-        @pagination="loadApiOptions"
-      />
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button size="mini" @click="apiSelectorOpen = false">取 消</el-button>
-          <el-button type="primary" size="mini" @click="confirmApiSelection" :disabled="!apiSelectedRow" :loading="apiExecuting">确 认</el-button>
-        </div>
-      </template>
-    </el-dialog>
 
     <!-- 详情对话框 -->
     <el-dialog
@@ -722,6 +649,15 @@
         </div>
       </template>
     </el-dialog>
+    <!-- 数据 API 字段映射 -->
+    <DataApiMappingDialog
+      v-model="mappingDialogOpen"
+      :params="mappingParams"
+      :initial-api-id="form.resourceId"
+      :existing-items="taskMappingItems"
+      :saving="mappingSaving"
+      @confirm="handleMappingConfirm"
+    />
   </div>
 </template>
 
@@ -734,6 +670,8 @@ import { listClassify } from '@/api/model/classify'
 import { getModelConfigByModelId, testModelConfig } from '@/api/model/config'
 import { listModelFileResource } from '@/api/model/modelFileResource'
 import { listModelDataApi, getModelDataApi } from '@/api/model/modelData/modelDataApi'
+import { getModelBinding, getCalcTemplate, saveTemplate, unbindBinding } from '@/api/model/modelData/modelApiMap'
+import DataApiMappingDialog from '@/components/DataApiMappingDialog/index.vue'
 import FileUpload from '@/components/FileUpload2'
 import { getSchemaDefaultValue } from '@/utils/modelSchema'
 
@@ -837,6 +775,9 @@ const apiQuery = ref({
 })
 const apiTableRef = ref(null)
 const apiExecuting = ref(false)
+const mappingDialogOpen = ref(false)
+const mappingSaving = ref(false)
+const taskMappingItems = ref([])
 
 const data = reactive({
   queryParams: {
@@ -868,6 +809,8 @@ const data = reactive({
     priority: 2,
     errorMessage: '',
     resourceId: null,
+    dataApiId: null,
+    apiMapId: null,
     resourceCode: '',
     resourceName: '',
     resourceUrl: '',
@@ -896,6 +839,15 @@ const selectedApi = computed(() => {
     apiType: form.value.resourceType || ''
   }
 })
+
+const mappingParams = computed(() =>
+  (form.value.inputParams || []).map(p => ({
+    key: p.name || p.key,
+    title: p.title || p.name || p.key,
+    type: p.type === 'file' ? 'File' : (p.type || 'string').charAt(0).toUpperCase() + (p.type || 'string').slice(1),
+    required: !!p.required
+  }))
+)
 
 // ========== 方法 ==========
 
@@ -985,6 +937,7 @@ function reset() {
   validateError.value = ''
   versionOptions.value = []
   inputDefaultValues.value = {}
+  taskMappingItems.value = []
   form.value = {
     id: null,
     code: '',
@@ -1006,6 +959,8 @@ function reset() {
     priority: 2,
     errorMessage: '',
     resourceId: null,
+    dataApiId: null,
+    apiMapId: null,
     resourceCode: '',
     resourceName: '',
     resourceUrl: '',
@@ -1019,56 +974,54 @@ function reset() {
 function handleDialogOpen() {
   loadModelOptions()
   loadClassifyOptions()
-  loadApiOptions()
 }
 
-/** 打开 API 选择器，选择后立即绑定，不增加确认页 */
+/** 打开字段映射弹窗 */
 function openApiSelector() {
-  apiSelectedRow.value = selectedApi.value || null
-  apiSelectorOpen.value = true
-  loadApiOptions()
+  mappingDialogOpen.value = true
 }
 
-function loadApiOptions() {
-  apiLoading.value = true
-  listModelDataApi({
-    pageNum: apiQuery.value.pageNum,
-    pageSize: apiQuery.value.pageSize,
-    name: apiQuery.value.name || undefined
-  }).then((res) => {
-    apiOptions.value = (res.data?.rows || []).filter((item) => item.validFlag !== false && item.delFlag !== true)
-    apiTotal.value = res.data?.total || 0
-    // 如果有已选中的，回显高亮
-    if (apiSelectedRow.value) {
-      nextTick(() => {
-        const row = apiOptions.value.find(item => item.id === apiSelectedRow.value.id)
-        if (row && apiTableRef.value) {
-          apiTableRef.value.setCurrentRow(row)
-        }
-      })
+function extractByPath(obj, path) {
+  if (!obj || !path) return undefined
+  let cur = obj
+  for (const seg of String(path).split('.')) {
+    if (cur === null || cur === undefined) return undefined
+    let key = seg
+    let idx = null
+    const lb = seg.indexOf('[')
+    if (lb >= 0 && seg.endsWith(']')) {
+      key = seg.slice(0, lb)
+      const n = parseInt(seg.slice(lb + 1, -1), 10)
+      idx = isNaN(n) ? null : n
     }
-  }).finally(() => {
-    apiLoading.value = false
-  })
+    if (key) {
+      if (typeof cur !== 'object' || Array.isArray(cur)) return undefined
+      cur = cur[key]
+    }
+    if (idx !== null) {
+      if (!Array.isArray(cur)) return undefined
+      cur = cur[idx]
+    }
+  }
+  return cur
 }
 
-function handleApiSelect(row) {
-  if (!row) return
-  apiSelectedRow.value = row
+function applyApiInfo(api) {
+  if (!api) return
+  form.value.resourceId = api.id
+  form.value.dataApiId = api.id
+  form.value.resourceCode = api.code || ''
+  form.value.resourceName = api.name || ''
+  form.value.resourceUrl = api.apiUrl || ''
+  form.value.resourceMethod = api.requestMethod || ''
+  form.value.resourceType = api.apiType || ''
 }
 
-async function confirmApiSelection() {
-  if (!apiSelectedRow.value) return
-  const apiId = apiSelectedRow.value.id
-
-  apiSelectorOpen.value = false
-  apiExecuting.value = true
+async function applyMappingValues(apiId, items) {
+  if (!apiId || !items || !items.length || !form.value.inputParams) return
   try {
-    // 1. 获取 API 完整详情以获取调用配置
     const apiDetailRes = await getModelDataApi(apiId)
-    const apiData = apiDetailRes.data
-
-    // 2. 构造测试请求参数
+    const apiData = apiDetailRes.data || {}
     const testPayload = {
       apiUrl: apiData.apiUrl,
       requestMethod: getRequestMethodLabel(apiData.requestMethod),
@@ -1086,56 +1039,67 @@ async function confirmApiSelection() {
       authDynamicParams: apiData.authDynParams,
       authDynamicBody: apiData.authDynBody,
       authExtractPath: apiData.authExtractPath,
-      testBody: "{}" // 默认空 Body
+      testBody: '{}'
     }
-
     const testRes = await testModelConfig(testPayload)
-
-    if (testRes.code === 200 && testRes.data && testRes.data.success) {
-      let responseObj = {}
-      try {
-        responseObj = JSON.parse(testRes.data.responseBody)
-      } catch (e) {
-        responseObj = { result: testRes.data.responseBody }
-      }
-
-      // 4. 扁平化数据并匹配
-      const flatData = flattenJson(responseObj)
-      let matchCount = 0
-
-      if (form.value.inputParams && form.value.inputParams.length > 0) {
-        form.value.inputParams.forEach(param => {
-          if (flatData[param.name] !== undefined) {
-            const val = flatData[param.name]
-            param.value = (val === null || val === undefined) ? '' : String(val)
-            matchCount++
-          }
-        })
-      }
-
-      // 5. 绑定 API 信息
-      form.value.resourceId = apiData.id
-      form.value.resourceCode = apiData.code || ''
-      form.value.resourceName = apiData.name
-      form.value.resourceUrl = apiData.apiUrl || ''
-      form.value.resourceMethod = apiData.requestMethod || ''
-      form.value.resourceType = apiData.apiType || ''
-
-      proxy.$modal.msgSuccess(`API 调用成功，已自动匹配填充 ${matchCount} 个参数`)
-    } else {
-      proxy.$modal.msgError(`API 调用失败: ${testRes.data?.errorMsg || '未知错误'}`)
+    if (!(testRes.code === 200 && testRes.data && testRes.data.success)) return
+    let responseObj
+    try {
+      responseObj = JSON.parse(testRes.data.responseBody)
+    } catch (e) {
+      responseObj = { result: testRes.data.responseBody }
     }
-  } catch (error) {
-    console.error('API 绑定并调用失败', error)
-    proxy.$modal.msgError('API 绑定失败，请检查网络或配置')
+    items.forEach(it => {
+      const val = extractByPath(responseObj, it.fieldPath)
+      if (val === undefined) return
+      const param = form.value.inputParams.find(p => (p.name || p.key) === it.paramKey)
+      if (!param) return
+      if (val !== null && typeof val === 'object') {
+        param.value = JSON.stringify(val)
+      } else {
+        param.value = val === null ? '' : (typeof val === 'number' ? val : String(val))
+      }
+    })
+  } catch (e) {
+    console.warn('按映射填充参数失败', e)
+  }
+}
+
+async function handleMappingConfirm(payload) {
+  mappingSaving.value = true
+  try {
+    applyApiInfo(payload.api)
+    taskMappingItems.value = payload.items || []
+    mappingDialogOpen.value = false
+    await applyMappingValues(payload.apiId, payload.items)
+    proxy.$modal.msgSuccess('已应用字段映射')
   } finally {
-    apiExecuting.value = false
+    mappingSaving.value = false
+  }
+}
+
+async function loadModelBinding(modelId) {
+  if (!modelId) return
+  try {
+    const res = await getModelBinding(modelId)
+    const data = res.data || {}
+    if (!data.dataApiId) return
+    const apiRes = await getModelDataApi(data.dataApiId)
+    const api = apiRes.data || { id: data.dataApiId }
+    applyApiInfo(api)
+    taskMappingItems.value = data.template?.items || []
+    await applyMappingValues(data.dataApiId, taskMappingItems.value)
+  } catch (e) {
+    console.warn('加载模型映射失败', e)
   }
 }
 
 /** 取消绑定 API */
 function clearApiSelection() {
+  taskMappingItems.value = []
   form.value.resourceId = null
+  form.value.dataApiId = null
+  form.value.apiMapId = null
   form.value.resourceCode = ''
   form.value.resourceName = ''
   form.value.resourceUrl = ''
@@ -1200,7 +1164,10 @@ function handleClassifyChange(classifyId) {
   form.value.calcType = null
   form.value.inputParams = []
   form.value.resourceId = null
+  form.value.dataApiId = null
+  form.value.apiMapId = null
   form.value.resourceName = ''
+  taskMappingItems.value = []
   apiOptions.value = []
 }
 
@@ -1214,9 +1181,23 @@ function handleModelChange(modelId) {
     form.value.calcType = null
     form.value.inputParams = []
     form.value.resourceId = null
+    form.value.dataApiId = null
+    form.value.apiMapId = null
     form.value.resourceName = ''
+    taskMappingItems.value = []
     return
   }
+
+  // 切换模型时先清空旧的 API 绑定，随后按模型绑定重新填充
+  taskMappingItems.value = []
+  form.value.resourceId = null
+  form.value.dataApiId = null
+  form.value.apiMapId = null
+  form.value.resourceCode = ''
+  form.value.resourceName = ''
+  form.value.resourceUrl = ''
+  form.value.resourceMethod = ''
+  form.value.resourceType = ''
 
   // 1. 填充模型基本信息
   const model = modelOptions.value.find((m) => m.id === modelId)
@@ -1271,6 +1252,7 @@ function handleModelChange(modelId) {
       } else {
         form.value.inputParams = []
       }
+      loadModelBinding(modelId)
     }).catch(() => {
       form.value.inputParams = []
     })
@@ -1279,6 +1261,7 @@ function handleModelChange(modelId) {
     getModelConfigByModelId(modelId).then((res) => {
       const config = res.data && res.data.rows ? res.data.rows[0] : (res.data || {})
       parseInputSchema(config.inputSchema)
+      loadModelBinding(modelId)
     }).catch(() => {
       form.value.inputParams = []
     })
@@ -1377,6 +1360,8 @@ function handleUpdate(row) {
       priority: data.priority ?? 2,
       errorMessage: data.errorMessage || '',
       resourceId: data.resourceId || null,
+      dataApiId: data.dataApiId || null,
+      apiMapId: data.apiMapId || null,
       resourceCode: data.resourceCode || '',
       resourceName: data.resourceName || '',
       resourceUrl: data.resourceUrl || '',
@@ -1388,6 +1373,17 @@ function handleUpdate(row) {
     }
     title.value = '修改计算任务'
     open.value = true
+    if (data.id) {
+      getCalcTemplate(data.id).then(tplRes => {
+        const tpl = tplRes.data
+        if (tpl && tpl.items) {
+          taskMappingItems.value = tpl.items
+          if (tpl.apiId) {
+            applyApiInfo({ id: tpl.apiId, name: form.value.resourceName, code: form.value.resourceCode, apiUrl: form.value.resourceUrl, requestMethod: form.value.resourceMethod, apiType: form.value.resourceType })
+          }
+        }
+      }).catch(() => {})
+    }
   })
 }
 
@@ -1483,6 +1479,8 @@ async function submitForm() {
 
   // 3. 提交数据
   const submitData = { ...form.value }
+  submitData.dataApiId = form.value.resourceId || null
+  submitData.apiMapId = form.value.apiMapId || null
   if (Array.isArray(submitData.inputParams)) {
     // 统一补齐 paramCode（执行引擎按该字段读取入参名），避免只存 name/key 时参数被丢弃
     const params = submitData.inputParams.map((item) => ({
@@ -1503,12 +1501,24 @@ async function submitForm() {
   }
 
   try {
+    let savedId = form.value.id
     if (form.value.id) {
       await updateCalc(submitData)
       proxy.$modal.msgSuccess('修改成功')
     } else {
-      await addCalc(submitData)
+      const addRes = await addCalc(submitData)
+      savedId = addRes?.data ?? addRes
       proxy.$modal.msgSuccess('提交成功')
+    }
+    // 任务保存后复制一份任务私有映射（不影响模型）
+    if (savedId && form.value.resourceId) {
+      await saveTemplate({
+        apiId: form.value.resourceId,
+        calcId: savedId,
+        items: taskMappingItems.value || []
+      })
+    } else if (savedId && form.value.id) {
+      await unbindBinding({ calcId: savedId })
     }
     open.value = false
     getList()

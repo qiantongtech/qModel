@@ -79,6 +79,12 @@ public class ModelDO extends BaseEntity {
     /** 版本号 */
     private String version;
 
+    /** 绑定的数据API ID */
+    private Long dataApiId;
+
+    /** 引用的数据API映射ID */
+    private Long apiMapId;
+
     /** 作者 */
     private String author;
 
