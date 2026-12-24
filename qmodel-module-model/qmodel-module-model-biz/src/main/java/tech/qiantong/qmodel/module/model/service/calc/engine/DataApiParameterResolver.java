@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import tech.qiantong.qmodel.common.exception.ServiceException;
+import tech.qiantong.qmodel.common.utils.DictUtils;
 import tech.qiantong.qmodel.module.model.controller.admin.config.vo.ModelConfigTestReqVO;
 import tech.qiantong.qmodel.module.model.controller.admin.config.vo.ModelConfigTestRespVO;
 import tech.qiantong.qmodel.module.model.dal.dataobject.modelData.ModelApiMapItemDO;
@@ -59,7 +60,10 @@ public class DataApiParameterResolver {
 
         ModelConfigTestReqVO request = new ModelConfigTestReqVO();
         request.setApiUrl(dataApi.getApiUrl());
-        request.setRequestMethod(dataApi.getRequestMethod());
+        String methodLabel = DictUtils.getDictLabel("model_access_mode", dataApi.getRequestMethod());
+        request.setRequestMethod(methodLabel != null && !methodLabel.isEmpty()
+                ? methodLabel.toUpperCase()
+                : String.valueOf(dataApi.getRequestMethod()).toUpperCase());
         request.setContentType(dataApi.getContentType());
         request.setTimeoutSeconds(dataApi.getTimeoutSeconds());
         request.setAuthType(dataApi.getAuthType());
