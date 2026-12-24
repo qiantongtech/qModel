@@ -128,6 +128,12 @@ public class ModelCalcSaveReqVO extends BaseEntity {
     @Schema(description = "文件或接口资源ID", example = "")
     private Long resourceId;
 
+    /** 绑定的数据API ID */
+    private Long dataApiId;
+
+    /** 引用的数据API映射ID（任务私有副本） */
+    private Long apiMapId;
+
     @Schema(description = "接入方式: 0-API接口, 1-Python本地", example = "")
     private Integer calcType;
 

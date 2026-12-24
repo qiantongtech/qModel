@@ -70,6 +70,12 @@ public class ModelSaveReqVO extends BaseEntity {
     @NotBlank(message = "版本号不能为空")
     private String version;
 
+    @Schema(description = "绑定的数据API ID", example = "")
+    private Long dataApiId;
+
+    @Schema(description = "引用的数据API映射ID", example = "")
+    private Long apiMapId;
+
     @Schema(description = "作者", example = "")
     private String author;
 

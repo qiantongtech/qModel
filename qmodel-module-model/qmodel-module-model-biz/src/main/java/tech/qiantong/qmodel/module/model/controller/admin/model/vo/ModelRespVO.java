@@ -81,6 +81,12 @@ public class ModelRespVO implements Serializable {
     @Schema(description = "版本号", example = "")
     private String version;
 
+    @Schema(description = "绑定的数据API ID", example = "")
+    private Long dataApiId;
+
+    @Schema(description = "引用的数据API映射ID", example = "")
+    private Long apiMapId;
+
     @Excel(name = "作者")
     @Schema(description = "作者", example = "")
     private String author;

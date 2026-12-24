@@ -120,6 +120,12 @@ public class ModelCalcDO extends BaseEntity {
     /** 文件或接口资源ID */
     private Long resourceId;
 
+    /** 绑定的数据API ID */
+    private Long dataApiId;
+
+    /** 引用的数据API映射ID（任务私有副本） */
+    private Long apiMapId;
+
     /** 接入方式: 0-API接口, 1-Python本地 */
     private Integer calcType;
 
