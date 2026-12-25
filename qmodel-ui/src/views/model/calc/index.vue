@@ -1507,7 +1507,8 @@ async function submitForm() {
       proxy.$modal.msgSuccess('修改成功')
     } else {
       const addRes = await addCalc(submitData)
-      savedId = addRes?.data ?? addRes
+      const newId = addRes?.data
+      savedId = (typeof newId === 'number' || typeof newId === 'string') ? newId : null
       proxy.$modal.msgSuccess('提交成功')
     }
     // 任务保存后复制一份任务私有映射（不影响模型）

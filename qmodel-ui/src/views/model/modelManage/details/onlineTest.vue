@@ -71,7 +71,7 @@
           :data="fieldList"
           class="param-table"
           style="width: 100%"
-          max-height="200"
+          max-height="280"
         >
           <el-table-column label="参数名" prop="key" min-width="160" />
           <el-table-column label="是否必填" min-width="90" align="center">
@@ -633,10 +633,18 @@ async function applyMappingValues(apiId, items) {
     items.forEach(it => {
       const val = extractByPath(responseObj, it.fieldPath)
       if (val === undefined) return
+      const field = fieldList.value.find(f => f.key === it.paramKey)
+      const schemaType = fieldTypeMap[it.paramKey] || field?.type
       if (val !== null && typeof val === 'object') {
         formValues[it.paramKey] = JSON.stringify(val)
+      } else if (val === null) {
+        formValues[it.paramKey] = ''
+      } else if (schemaType === 'number' || schemaType === 'integer') {
+        // 入参要求数字：API 即使返回字符串数字也要转成 number，否则 AJV 报 must be number
+        const num = Number(val)
+        formValues[it.paramKey] = Number.isNaN(num) ? String(val) : num
       } else {
-        formValues[it.paramKey] = val === null ? '' : String(val)
+        formValues[it.paramKey] = String(val)
       }
     })
   } catch (e) {
@@ -991,10 +999,8 @@ const formatJson = (str) => {
 }
 
 .form-body {
-  flex: 1;
-  max-height: 220px;
-  overflow-y: auto;
-  min-height: 0;
+  /* 滚动只由内部 el-table 承担，避免外层与表格出现双滚动条 */
+  width: 100%;
 }
 
 .calc-input-header {

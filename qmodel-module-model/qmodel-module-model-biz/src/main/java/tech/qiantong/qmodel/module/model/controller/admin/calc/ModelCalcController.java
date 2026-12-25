@@ -119,7 +119,7 @@ public class ModelCalcController extends BaseController {
     @Log(title = "模型计算任务", businessType = BusinessType.INSERT)
     @PostMapping
     public CommonResult<Long> add(@Valid @RequestBody ModelCalcSaveReqVO modelCalc) {
-        return CommonResult.toAjax(modelCalcService.createModelCalc(modelCalc,getLoginUser()));
+        return CommonResult.success(modelCalcService.createModelCalc(modelCalc,getLoginUser()));
     }
 
     @Operation(summary = "修改模型计算任务")
