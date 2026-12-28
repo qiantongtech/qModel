@@ -440,6 +440,11 @@ defineExpose({ validate })
   .el-select {
     width: 100%;
   }
+
+  // el-input-number 自带居中，与普通 el-input 默认左对齐不一致；统一居左
+  :deep(.el-input-number .el-input__inner) {
+    text-align: left;
+  }
 }
 
 .error-msg {

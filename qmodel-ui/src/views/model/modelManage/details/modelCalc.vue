@@ -362,7 +362,7 @@
         </el-row>
       </el-form>
       <div class="h2-title">数据绑定</div>
-      <el-table :data="form.inputParams" border size="small" style="margin-bottom: 12px" max-height="200">
+      <el-table :data="form.inputParams" class="param-table" border size="small" style="margin-bottom: 12px" max-height="200">
         <el-table-column label="参数名" width="140">
           <template #default="scope">
             <el-input :model-value="scope.row.title || scope.row.name" disabled placeholder="自动填充"/>
@@ -975,5 +975,11 @@ getList()
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.param-table {
+  :deep(.el-input-number .el-input__inner) {
+    text-align: left;
+  }
 }
 </style>

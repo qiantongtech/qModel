@@ -142,21 +142,6 @@
         </el-table>
         <el-empty v-else description="暂无测试参数" />
 
-        <div v-if="selectedApi" class="selected-api-card">
-          <div class="selected-api-icon">API</div>
-          <div class="selected-api-info">
-            <div class="selected-api-name">
-              {{ selectedApi.name }}
-              <span v-if="selectedApi.code" style="color: #999; font-weight: normal; margin-left: 8px;">({{ selectedApi.code }})</span>
-            </div>
-            <div class="selected-api-meta">
-              <dict-tag :options="requestMethodOptions" :value="selectedApi.requestMethod" style="display: inline-block; vertical-align: middle; margin-right: 5px;" />
-              {{ selectedApi.apiUrl || '-' }}
-              <span v-if="selectedApi.apiType"> · <dict-tag :options="model_data_api_type" :value="selectedApi.apiType" style="display: inline-block; vertical-align: middle;" /></span>
-            </div>
-          </div>
-          <el-button link type="danger" icon="Close" @click="clearApiSelection" />
-        </div>
       </div>
 
       <div v-if="validateError" class="error-msg">
@@ -246,7 +231,7 @@ import {
   listModelFileResource,
 } from "@/api/model/modelFileResource";
 import { listModelDataApi, getModelDataApi } from '@/api/model/modelData/modelDataApi';
-import { getModelBinding, saveTemplate, unbindBinding } from '@/api/model/modelData/modelApiMap';
+import { getModelBinding, saveTemplate } from '@/api/model/modelData/modelApiMap';
 import DataApiMappingDialog from '@/components/DataApiMappingDialog/index.vue';
 import { getModelVersionDict } from '@/api/model/version.js';
 import { getSchemaDefaultValue, normalizeSchemaTypes, stripBinaryFormat } from '@/utils/modelSchema';
@@ -345,18 +330,6 @@ const resourceUrl = ref('');
 const resourceMethod = ref('');
 const resourceType = ref('');
 
-const selectedApi = computed(() => {
-  if (!resourceId.value) return null
-  return apiOptions.value.find((item) => item.id === resourceId.value) || {
-    id: resourceId.value,
-    code: resourceCode.value || '',
-    name: resourceName.value || '已绑定数据 API',
-    apiUrl: resourceUrl.value || '',
-    requestMethod: resourceMethod.value || '',
-    apiType: resourceType.value || ''
-  }
-})
-
 const configData = reactive({
   inputSchema: "",
   outputSchema: "",
@@ -431,6 +404,7 @@ const mappingParams = computed(() =>
   fieldList.value.map(f => ({
     key: f.key,
     title: f.title,
+    description: f.description || '',
     type: f.displayType === 'file' ? 'File' : (f.type || 'string').charAt(0).toUpperCase() + (f.type || 'string').slice(1),
     required: f.required
   }))
@@ -696,29 +670,6 @@ async function loadModelBinding() {
   } catch (e) {
     console.warn('加载模型映射失败', e)
   }
-}
-
-/** 取消绑定 API */
-async function clearApiSelection() {
-  if (props.modelId && resourceId.value) {
-    try {
-      await unbindBinding({ modelId: props.modelId })
-    } catch (e) {
-      console.warn('解除模型绑定失败', e)
-    }
-  }
-  mappingItems.value = []
-  resourceId.value = null
-  resourceCode.value = ''
-  resourceName.value = ''
-  resourceUrl.value = ''
-  resourceMethod.value = ''
-  resourceType.value = ''
-
-  // 重置参数值：恢复为 Schema 中定义的默认值
-  initFormValues()
-
-  proxy.$modal.msgSuccess('已取消 API 绑定，并重置参数值')
 }
 
 const addLog = (content, type = "info") => {
@@ -1011,47 +962,6 @@ const formatJson = (str) => {
   margin-bottom: 10px;
 }
 
-.selected-api-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  margin-top: 12px;
-  border: 1px solid #dbe8fa;
-  background: #f7faff;
-}
-
-.selected-api-icon {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  color: var(--el-color-primary);
-  background: #e6f0ff;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.selected-api-info {
-  min-width: 0;
-  flex: 1;
-}
-
-.selected-api-name {
-  color: #26364b;
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.selected-api-meta {
-  margin-top: 4px;
-  color: #7d8b9c;
-  font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .api-selector-form {
   margin-bottom: 14px;
 }
@@ -1061,6 +971,10 @@ const formatJson = (str) => {
   .el-input-number,
   .el-select {
     width: 100%;
+  }
+
+  :deep(.el-input-number .el-input__inner) {
+    text-align: left;
   }
 }
 

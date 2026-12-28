@@ -70,6 +70,7 @@
           </el-form-item>
         </el-form>
         <el-table
+          ref="apiTableRef"
           v-loading="apiLoading"
           :data="apiList"
           highlight-current-row
@@ -106,57 +107,64 @@
         />
       </div>
 
-      <!-- 第二步：字段映射 -->
-      <div v-show="step === 2" v-loading="loadingFields" class="dam-pane dam-map">
-        <div class="dam-col dam-left">
-          <div class="dam-col-head">
-            <span>模型入参</span>
-            <el-button link type="primary" size="small" @click="autoMatch">自动匹配</el-button>
-          </div>
-          <div class="dam-list">
-            <div
-              v-for="p in normalizedParams"
-              :key="p.key"
-              class="dam-param"
-              :class="{ selected: selectedParam === p.key, mapped: !!mapping[p.key] }"
-              @click="selectParam(p.key)"
-            >
-              <div class="dam-param-top">
-                <span class="dam-param-key">{{ p.key }}</span>
-                <span v-if="p.type" class="dam-type">{{ p.type }}</span>
-                <span v-if="p.required" class="dam-req">*</span>
-                <span v-if="mapping[p.key]" class="dam-tools">
-                  <el-button link type="danger" size="small" title="取消关联" @click.stop="clearMapping(p.key)">✕</el-button>
-                </span>
-              </div>
-              <div v-if="mapping[p.key]" class="dam-mapped-path">
-                <code :title="mapping[p.key].fieldPath">{{ mapping[p.key].fieldPath }}</code>
-              </div>
-              <div v-else class="dam-unmapped">未关联，点击后在右侧选择返回字段</div>
-            </div>
-          </div>
-        </div>
-        <div class="dam-col dam-right">
-          <div class="dam-col-head">
-            <span>API 返回字段</span>
-            <el-input v-model="fieldSearch" placeholder="搜索字段" clearable size="small" style="width: 180px" />
-          </div>
-          <div class="dam-list">
-            <div
-              v-for="f in visibleFields"
-              :key="f.path"
-              class="dam-field"
-              :class="{ disabled: !f.selectable, picked: isPicked(f.path) }"
-              :style="{ paddingLeft: (12 + f.depth * 16) + 'px' }"
-              @click="pickField(f)"
-            >
-              <span class="dam-field-name" :title="f.path">{{ f.name }}</span>
-              <el-tag v-if="f.type === 'Array'" size="small" effect="plain" class="dam-arr">取全部</el-tag>
-              <span class="dam-sample">{{ f.sample }}</span>
-            </div>
-            <el-empty v-if="!visibleFields.length" :image-size="50" description="暂无字段" />
-          </div>
-        </div>
+      <!-- 第二步：字段映射（表格 + 下拉，沿用系统 el-table / el-select 风格） -->
+      <div v-show="step === 2" v-loading="loadingFields" class="dam-pane">
+        <el-table :data="normalizedParams" stripe style="width: 100%">
+          <el-table-column label="入参" min-width="240">
+            <template #default="{ row }">
+              <div>{{ row.key }}<span v-if="row.required" class="dam-req">*</span></div>
+              <div v-if="row.description && row.description !== row.title" class="dam-param-desc">{{ row.description }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="类型" width="110" align="center">
+            <template #default="{ row }">
+              <dict-tag :options="paramTypeOptions" :value="row.type" />
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" width="110" align="center">
+            <template #default="{ row }">
+              <dict-tag :options="bindStatusOptions" :value="mapping[row.key] ? '1' : '0'" />
+            </template>
+          </el-table-column>
+          <el-table-column label="映射参数" min-width="340">
+            <template #default="{ row }">
+              <el-select
+                :model-value="mapping[row.key]?.fieldPath || ''"
+                clearable
+                filterable
+                :filter-method="handleFieldFilter"
+                placeholder="请选择映射参数"
+                style="width: 100%"
+                @update:model-value="val => setMapping(row.key, val)"
+                @visible-change="handleFieldVisibleChange"
+              >
+                <el-option
+                  v-for="f in visibleFields"
+                  :key="f.path"
+                  :label="f.path"
+                  :value="f.path"
+                >
+                  <div class="dam-opt" :style="{ paddingLeft: (f.depth * 18) + 'px' }">
+                    <span
+                      v-if="f.children && f.children.length"
+                      class="dam-opt-toggle"
+                      :class="{ expanded: !collapsedPaths[f.path] }"
+                      @click.stop="toggleCollapse(f.path)"
+                    >
+                      <el-icon><ArrowRight /></el-icon>
+                    </span>
+                    <span v-else class="dam-opt-toggle placeholder"></span>
+                    <span class="dam-opt-path" :title="f.path">{{ f.path }}</span>
+                    <span v-if="f.type === 'object' || f.type === 'array'" class="dam-opt-kind">
+                      {{ f.type === 'array' ? '数组' : '对象' }}
+                    </span>
+                    <span v-else-if="f.sample !== ''" class="dam-opt-sample" :title="f.sample">{{ f.sample }}</span>
+                  </div>
+                </el-option>
+              </el-select>
+            </template>
+          </el-table-column>
+        </el-table>
       </div>
     </div>
 
@@ -175,9 +183,9 @@
 </template>
 
 <script setup name="DataApiMappingDialog">
-import { ref, reactive, computed, getCurrentInstance } from 'vue'
+import { ref, reactive, computed, getCurrentInstance, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
-import { InfoFilled } from '@element-plus/icons-vue'
+import { InfoFilled, ArrowRight } from '@element-plus/icons-vue'
 import { listModelDataApi, getModelDataApi } from '@/api/model/modelData/modelDataApi'
 import { testModelConfig } from '@/api/model/config'
 import { getModelTemplate } from '@/api/model/modelData/modelApiMap'
@@ -192,6 +200,20 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'confirm'])
 
 const stepsList = [{ name: '选择数据 API' }, { name: '字段映射' }]
+// 状态、类型字典：暂前端写死，后续补入系统字典表后改为 proxy.useDict
+const bindStatusOptions = [
+  { label: '已绑定', value: '1', elTagType: 'success' },
+  { label: '未绑定', value: '0', elTagType: 'info' }
+]
+const paramTypeOptions = [
+  { label: 'String', value: 'String', elTagType: 'info' },
+  { label: 'Number', value: 'Number', elTagType: 'primary' },
+  { label: 'Integer', value: 'Integer', elTagType: 'primary' },
+  { label: 'Boolean', value: 'Boolean', elTagType: 'warning' },
+  { label: 'Object', value: 'Object', elTagType: 'success' },
+  { label: 'Array', value: 'Array', elTagType: 'success' },
+  { label: 'File', value: 'File', elTagType: 'warning' }
+]
 
 const { proxy } = getCurrentInstance()
 const { model_access_mode } = proxy.useDict('model_access_mode')
@@ -215,20 +237,22 @@ const step = ref(1)
 const activeStep = computed(() => step.value - 1)
 
 const apiQuery = reactive({ name: '', pageNum: 1, pageSize: 10 })
+const apiTableRef = ref(null)
 const apiList = ref([])
 const apiTotal = ref(0)
 const apiLoading = ref(false)
 const selectedRow = ref(null)
 const loadingFields = ref(false)
 const fields = ref([])
-const fieldSearch = ref('')
 const mapping = reactive({})
-const selectedParam = ref('')
+const collapsedPaths = reactive({})
+const fieldQuery = ref('')
 
 const normalizedParams = computed(() =>
   (props.params || []).map(p => ({
     key: p.key || p.name,
     title: p.title || p.key || p.name,
+    description: p.description || '',
     type: p.type || '',
     required: !!p.required
   }))
@@ -236,9 +260,9 @@ const normalizedParams = computed(() =>
 
 const hintText = computed(() => {
   if (step.value === 1) {
-    return '请选择要接入的数据 API，可通过搜索框输入接口名称或用途关键词快速查找，点击列表中的一行即可选中。'
+    return '选择为模型入参提供数据的数据 API：调试和运行时将调用该接口，并把返回结果按字段映射填充到模型入参。'
   }
-  return '先点击左侧模型入参，再点击右侧对应的 API 返回字段即可完成映射；系统已按字段名称自动匹配，其余请手动选择，已关联的字段可点 ✕ 取消。'
+  return '系统已把同名返回字段自动绑定到对应入参；其余入参在「映射参数」下拉中选择接口返回的字段即可，未绑定的入参仍可手动填写。'
 })
 
 const flatFields = computed(() => {
@@ -253,19 +277,44 @@ const flatFields = computed(() => {
   return list
 })
 
+// 下拉展示：搜索时展示全部命中项，否则按树形层级展示（默认展开，支持点击箭头折叠）
 const visibleFields = computed(() => {
-  const kw = (fieldSearch.value || '').trim().toLowerCase()
-  if (!kw) return flatFields.value
-  return flatFields.value.filter(f => f.path.toLowerCase().includes(kw) || f.name.toLowerCase().includes(kw))
+  const kw = (fieldQuery.value || '').trim().toLowerCase()
+  if (kw) {
+    return flatFields.value.filter(f => f.path.toLowerCase().includes(kw))
+  }
+  const list = []
+  const walk = nodes => {
+    nodes.forEach(n => {
+      list.push(n)
+      if (n.children && n.children.length && !collapsedPaths[n.path]) walk(n.children)
+    })
+  }
+  walk(fields.value)
+  return list
 })
 
-const mappedCount = computed(() => normalizedParams.value.filter(p => !!mapping[p.key]).length)
+function handleFieldFilter(val) {
+  fieldQuery.value = val || ''
+}
+
+function handleFieldVisibleChange(visible) {
+  if (!visible) fieldQuery.value = ''
+}
+
+function toggleCollapse(path) {
+  collapsedPaths[path] = !collapsedPaths[path]
+}
+
+function resetFieldTreeState() {
+  Object.keys(collapsedPaths).forEach(k => delete collapsedPaths[k])
+  fieldQuery.value = ''
+}
 
 function handleOpen() {
   step.value = 1
-  selectedParam.value = ''
-  fieldSearch.value = ''
   fields.value = []
+  resetFieldTreeState()
   Object.keys(mapping).forEach(k => delete mapping[k])
   apiQuery.pageNum = 1
   apiQuery.name = ''
@@ -283,6 +332,7 @@ function loadApis() {
     apiList.value = rows
     apiTotal.value = res.data?.total || 0
     selectedRow.value = props.initialApiId ? (rows.find(r => String(r.id) === String(props.initialApiId)) || null) : null
+    nextTick(() => apiTableRef.value?.setCurrentRow(selectedRow.value))
   }).finally(() => {
     apiLoading.value = false
   })
@@ -299,9 +349,9 @@ function selectRow(row) {
 }
 
 function formatSample(v) {
-  if (Array.isArray(v)) return `[${v.length} 项]`
-  if (typeof v === 'string') return `"${v.length > 24 ? v.slice(0, 24) + '…' : v}"`
   if (v === null) return 'null'
+  if (typeof v === 'string') return `"${v.length > 24 ? v.slice(0, 24) + '…' : v}"`
+  if (typeof v === 'object') return ''
   return String(v)
 }
 
@@ -310,41 +360,29 @@ function buildFields(obj, prefix = '') {
   return Object.keys(obj).map(key => {
     const value = obj[key]
     const path = prefix ? `${prefix}.${key}` : key
+    const node = {
+      path,
+      name: key,
+      type: 'string',
+      sample: '',
+      depth: path.split('.').length - 1,
+      children: []
+    }
     if (Array.isArray(value)) {
-      const node = {
-        path,
-        name: key,
-        type: 'Array',
-        sample: `[${value.length} 项]`,
-        selectable: true,
-        depth: path.split('.').length - 1,
-        children: []
-      }
+      node.type = 'array'
       if (value.length && value[0] && typeof value[0] === 'object' && !Array.isArray(value[0])) {
         node.children = buildFields(value[0], `${path}[0]`)
       }
       return node
     }
     if (value && typeof value === 'object') {
-      return {
-        path,
-        name: key,
-        type: 'Object',
-        sample: '{…}',
-        selectable: false,
-        depth: path.split('.').length - 1,
-        children: buildFields(value, path)
-      }
+      node.type = 'object'
+      node.children = buildFields(value, path)
+      return node
     }
-    return {
-      path,
-      name: key,
-      type: typeof value,
-      sample: formatSample(value),
-      selectable: true,
-      depth: path.split('.').length - 1,
-      children: []
-    }
+    node.type = typeof value
+    node.sample = formatSample(value)
+    return node
   })
 }
 
@@ -387,11 +425,18 @@ function normalizeKey(s) {
   return String(s || '').replace(/[_\-\s]/g, '').toLowerCase()
 }
 
+function normalizeType(t) {
+  const s = String(t || '').toLowerCase()
+  return s === 'integer' ? 'number' : s
+}
+
 function autoMatch() {
   Object.keys(mapping).forEach(k => delete mapping[k])
-  const selectable = flatFields.value.filter(f => f.selectable)
   normalizedParams.value.forEach(p => {
-    const hit = selectable.find(f => f.name === p.key) || selectable.find(f => normalizeKey(f.name) === normalizeKey(p.key))
+    const hit = flatFields.value.find(f =>
+      (f.name === p.key || normalizeKey(f.name) === normalizeKey(p.key)) &&
+      (!p.type || !f.type || normalizeType(f.type) === normalizeType(p.type))
+    )
     if (hit) {
       mapping[p.key] = { fieldPath: hit.path, matchSource: 'AUTO' }
     }
@@ -409,6 +454,7 @@ async function handleNext() {
     try {
       const res = await fetchApiFields(apiId)
       fields.value = res.fields
+      resetFieldTreeState()
 
       let items = []
       if (props.existingItems && props.existingItems.length && String(props.initialApiId) === String(apiId)) {
@@ -432,8 +478,6 @@ async function handleNext() {
         autoMatch()
       }
       step.value = 2
-      selectedParam.value = ''
-      fieldSearch.value = ''
     } catch (e) {
       console.error(e)
       ElMessage.error('获取 API 返回字段失败：' + (e.message || '请检查接口配置'))
@@ -448,26 +492,12 @@ async function handleNext() {
   }
 }
 
-function selectParam(key) {
-  selectedParam.value = selectedParam.value === key ? '' : key
-}
-
-function clearMapping(key) {
-  delete mapping[key]
-}
-
-function pickField(f) {
-  if (!f.selectable) return
-  if (!selectedParam.value) {
-    ElMessage.warning('请先点击左侧模型入参')
-    return
+function setMapping(key, val) {
+  if (!val) {
+    delete mapping[key]
+  } else {
+    mapping[key] = { fieldPath: val, matchSource: 'MANUAL' }
   }
-  mapping[selectedParam.value] = { fieldPath: f.path, matchSource: 'MANUAL' }
-  selectedParam.value = ''
-}
-
-function isPicked(path) {
-  return Object.values(mapping).some(m => m.fieldPath === path)
 }
 </script>
 
@@ -642,166 +672,69 @@ function isPicked(path) {
   min-height: 460px;
 }
 
-.dam-map {
-  display: flex;
-  gap: 12px;
-  height: 460px;
+.dam-req {
+  color: var(--el-color-danger);
+  margin-left: 2px;
 }
 
-.dam-col {
-  flex: 1;
-  border: 1px solid #ebeef5;
-  border-radius: 4px;
+.dam-param-desc {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.dam-opt {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* 层级展开箭头：与模型分类树表 el-table__expand-icon 一致的图标、颜色与旋转方向 */
+.dam-opt-toggle {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--el-text-color-regular);
+  cursor: pointer;
+  transition: transform var(--el-transition-duration-fast) ease-in-out;
+
+  &.expanded {
+    transform: rotate(90deg);
+  }
+
+  &.placeholder {
+    visibility: hidden;
+    cursor: default;
+  }
+}
+
+.dam-opt-path {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
-  background: #fff;
-}
-
-.dam-col-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 12px;
-  background: #f5f7fa;
-  border-bottom: 1px solid #ebeef5;
-  font-size: 14px;
-  font-weight: 500;
-  color: #303133;
-}
-
-.dam-list {
-  flex: 1;
-  overflow-y: auto;
-  padding: 6px;
-}
-
-.dam-param {
-  padding: 8px 10px;
-  border: 1px solid #ebeef5;
-  border-radius: 4px;
-  margin-bottom: 6px;
-  cursor: pointer;
-  background: #fff;
-
-  &:hover {
-    border-color: var(--el-color-primary-light-5);
-  }
-
-  &.selected {
-    border-color: var(--el-color-primary);
-    background: var(--el-color-primary-light-9);
-  }
-
-  &.mapped {
-    border-left: 3px solid #67c23a;
-  }
-}
-
-.dam-param-top {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dam-param-key {
-  font-family: Consolas, Menlo, monospace;
-  font-size: 13px;
-  color: #303133;
-}
-
-.dam-type {
-  font-family: Consolas, Menlo, monospace;
-  font-size: 11px;
-  color: #909399;
-  background: #f4f4f5;
-  border-radius: 3px;
-  padding: 0 5px;
-}
-
-.dam-req {
-  color: #f56c6c;
-  font-weight: 700;
-}
-
-.dam-tools {
-  margin-left: auto;
-}
-
-.dam-mapped-path {
-  margin-top: 5px;
-
-  code {
-    font-family: Consolas, Menlo, monospace;
-    font-size: 12px;
-    color: var(--el-color-primary);
-    background: var(--el-color-primary-light-9);
-    padding: 1px 6px;
-    border-radius: 3px;
-    display: inline-block;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-
-.dam-unmapped {
-  margin-top: 5px;
-  font-size: 12px;
-  color: #a8abb2;
-}
-
-.dam-field {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 3px;
-  cursor: pointer;
-  font-size: 13px;
-
-  &:hover {
-    background: #f5f7fa;
-  }
-
-  &.disabled {
-    cursor: default;
-    color: #a8abb2;
-
-    &:hover {
-      background: transparent;
-    }
-
-    .dam-field-name {
-      color: #909399;
-    }
-  }
-
-  &.picked {
-    background: var(--el-color-primary-light-9);
-  }
-}
-
-.dam-field-name {
-  font-family: Consolas, Menlo, monospace;
-  color: #303133;
-}
-
-.dam-arr {
-  flex-shrink: 0;
-}
-
-.dam-sample {
-  margin-left: auto;
-  font-family: Consolas, Menlo, monospace;
-  font-size: 12px;
-  color: #909399;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.dam-opt-sample {
+  flex-shrink: 0;
+  max-width: 45%;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 180px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.dam-opt-kind {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--el-text-color-placeholder);
 }
 
 .dam-foot {
