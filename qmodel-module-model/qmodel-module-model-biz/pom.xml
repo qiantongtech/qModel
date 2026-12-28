@@ -29,7 +29,7 @@
     <parent>
         <artifactId>qmodel-module-model</artifactId>
         <groupId>tech.qiantong</groupId>
-        <version>1.4.4</version>
+        <version>1.4.5</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
@@ -44,14 +44,14 @@
         <dependency>
             <groupId>tech.qiantong</groupId>
             <artifactId>qmodel-config</artifactId>
-            <version>1.4.4</version>
+            <version>1.4.5</version>
         </dependency>
 
         <!-- es -->
         <dependency>
             <groupId>tech.qiantong</groupId>
             <artifactId>qmodel-es</artifactId>
-            <version>1.4.4</version>
+            <version>1.4.5</version>
             <exclusions>
                 <!-- 鎺掗櫎 Elasticsearch 鑷甫鐨勪綆鐗堟湰 JNA锛岄槻姝笌 OSHI 鍐茬獊 -->
                 <exclusion>
@@ -65,28 +65,28 @@
         <dependency>
             <groupId>tech.qiantong</groupId>
             <artifactId>qmodel-websocket</artifactId>
-            <version>1.4.4</version>
+            <version>1.4.5</version>
         </dependency>
 
         <!-- 系统模块 anivia-security -->
         <dependency>
             <groupId>tech.qiantong</groupId>
             <artifactId>qmodel-security</artifactId>
-            <version>1.4.4</version>
+            <version>1.4.5</version>
         </dependency>
 
         <!-- 系统模块 mybatis -->
         <dependency>
             <groupId>tech.qiantong</groupId>
             <artifactId>qmodel-mybatis</artifactId>
-            <version>1.4.4</version>
+            <version>1.4.5</version>
         </dependency>
 
         <!-- 系统模块 redis -->
         <dependency>
             <groupId>tech.qiantong</groupId>
             <artifactId>qmodel-redis</artifactId>
-            <version>1.4.4</version>
+            <version>1.4.5</version>
         </dependency>
 
         <!-- 通用工具-->
@@ -99,7 +99,7 @@
         <dependency>
             <groupId>tech.qiantong</groupId>
             <artifactId>qmodel-file</artifactId>
-            <version>1.4.4</version>
+            <version>1.4.5</version>
         </dependency>
 
         <!-- oshi 监控 -->

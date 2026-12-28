@@ -5,7 +5,7 @@
  <img src="https://img.shields.io/badge/Spring%20Boot-2.5.15-blue.svg" alt="Spring Boot">
  <img src="https://img.shields.io/badge/Vue-3.4.31-blue.svg" alt="Vue">
  <img src="https://img.shields.io/badge/license-Apache--2.0-green" alt="License"/>
- <img src="https://img.shields.io/badge/qModel-v1.4.4-blue.svg" alt="qModel"/>
+ <img src="https://img.shields.io/badge/qModel-v1.4.5-blue.svg" alt="qModel"/>
  <img src="https://gitee.com/qiantongtech/qModel/badge/star.svg" alt="Gitee Stars"/>
  <img src="https://img.shields.io/github/stars/qiantongtech/qModel?label=Github%20Stars" alt="GitHub Stars"/>
 <a href="https://atomgit.com/qiantongtech/qModel">
