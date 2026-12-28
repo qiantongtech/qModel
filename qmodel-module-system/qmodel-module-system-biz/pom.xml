@@ -118,7 +118,7 @@
 <!--        <dependency>
             <groupId>tech.qiantong</groupId>
             <artifactId>anivia-pay</artifactId>
-            <version>1.4.5</version>
+            <version>1.4.4</version>
         </dependency>-->
 
         <!-- auth-->
