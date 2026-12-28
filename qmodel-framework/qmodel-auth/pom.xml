@@ -29,7 +29,7 @@
     <parent>
         <artifactId>qmodel-framework</artifactId>
         <groupId>tech.qiantong</groupId>
-        <version>1.4.4</version>
+        <version>1.4.5</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
@@ -49,7 +49,7 @@
         <dependency>
             <groupId>tech.qiantong</groupId>
             <artifactId>qmodel-security</artifactId>
-            <version>1.4.4</version>
+            <version>1.4.5</version>
         </dependency>
 
         <!-- 通用工具-->

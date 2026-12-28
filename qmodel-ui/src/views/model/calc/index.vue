@@ -462,7 +462,7 @@
           选择API
         </el-button>
       </div>
-      <el-table :data="form.inputParams" border size="small" style="margin-bottom: 12px">
+      <el-table :data="form.inputParams" class="param-table" border size="small" style="margin-bottom: 12px">
         <el-table-column label="参数名" width="140">
           <template #default="scope">
             <el-input :model-value="scope.row.name" disabled placeholder="自动填充" />
@@ -518,21 +518,6 @@
           </template>
         </el-table-column>
       </el-table>
-      <div v-if="selectedApi" class="selected-api-card">
-        <div class="selected-api-icon">API</div>
-        <div class="selected-api-info">
-          <div class="selected-api-name">
-            {{ selectedApi.name }}
-            <span v-if="selectedApi.code" style="color: #999; font-weight: normal; margin-left: 8px;">({{ selectedApi.code }})</span>
-          </div>
-          <div class="selected-api-meta">
-            <dict-tag :options="requestMethodOptions" :value="selectedApi.requestMethod" style="display: inline-block; vertical-align: middle; margin-right: 5px;" />
-            {{ selectedApi.apiUrl || '-' }}
-            <span v-if="selectedApi.apiType"> · <dict-tag :options="model_data_api_type" :value="selectedApi.apiType" style="display: inline-block; vertical-align: middle;" /></span>
-          </div>
-        </div>
-        <el-button link type="danger" icon="Close" @click="clearApiSelection" />
-      </div>
       <div v-if="validateError" class="error-msg" style="margin-bottom: 20px;">
         <el-icon><Warning /></el-icon> {{ validateError }}
       </div>
@@ -828,22 +813,11 @@ const data = reactive({
 
 const { queryParams, form, rules } = toRefs(data)
 
-const selectedApi = computed(() => {
-  if (!form.value.resourceId) return null
-  return apiOptions.value.find((item) => item.id === form.value.resourceId) || {
-    id: form.value.resourceId,
-    code: form.value.resourceCode || '',
-    name: form.value.resourceName || '已绑定数据 API',
-    apiUrl: form.value.resourceUrl || '',
-    requestMethod: form.value.resourceMethod || '',
-    apiType: form.value.resourceType || ''
-  }
-})
-
 const mappingParams = computed(() =>
   (form.value.inputParams || []).map(p => ({
     key: p.name || p.key,
     title: p.title || p.name || p.key,
+    description: p.description || '',
     type: p.type === 'file' ? 'File' : (p.type || 'string').charAt(0).toUpperCase() + (p.type || 'string').slice(1),
     required: !!p.required
   }))
@@ -1092,29 +1066,6 @@ async function loadModelBinding(modelId) {
   } catch (e) {
     console.warn('加载模型映射失败', e)
   }
-}
-
-/** 取消绑定 API */
-function clearApiSelection() {
-  taskMappingItems.value = []
-  form.value.resourceId = null
-  form.value.dataApiId = null
-  form.value.apiMapId = null
-  form.value.resourceCode = ''
-  form.value.resourceName = ''
-  form.value.resourceUrl = ''
-  form.value.resourceMethod = ''
-  form.value.resourceType = ''
-
-  // 清空已匹配的参数值，恢复为 Schema 中定义的默认值
-  if (form.value.inputParams && form.value.inputParams.length > 0) {
-    form.value.inputParams.forEach(param => {
-      const defaultValue = inputDefaultValues.value[param.name]
-      param.value = defaultValue !== undefined ? defaultValue : ''
-    })
-  }
-
-  proxy.$modal.msgSuccess('已取消 API 绑定，并重置参数值')
 }
 
 /** 加载模型选项 */
@@ -1507,7 +1458,8 @@ async function submitForm() {
       proxy.$modal.msgSuccess('修改成功')
     } else {
       const addRes = await addCalc(submitData)
-      savedId = addRes?.data ?? addRes
+      const newId = addRes?.data
+      savedId = (typeof newId === 'number' || typeof newId === 'string') ? newId : null
       proxy.$modal.msgSuccess('提交成功')
     }
     // 任务保存后复制一份任务私有映射（不影响模型）
@@ -1661,47 +1613,14 @@ getList()
   align-items: center;
 }
 
-.selected-api-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  margin-bottom: 12px;
-  border: 1px solid #dbe8fa;
-  background: #f7faff;
-}
-
-.selected-api-icon {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  color: var(--el-color-primary);
-  background: #e6f0ff;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.selected-api-info {
-  min-width: 0;
-  flex: 1;
-}
-
-.selected-api-name {
-  color: #26364b;
-  font-weight: 600;
-}
-
-.selected-api-meta {
-  margin-top: 4px;
-  color: #7d8b9c;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .api-selector-form {
   margin-bottom: 14px;
+}
+
+.param-table {
+  :deep(.el-input-number .el-input__inner) {
+    text-align: left;
+  }
 }
 
 :deep(.calc-dialog.el-dialog) {
