@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  This file is part of qModel.
+
+  Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
+
+  Use, reproduction, modification, and distribution of this file are
+  subject to the terms of the LICENSE file in the project root directory.
+
+  For both commercial and non-commercial use, you must comply with the
+  requirements in LICENSE to retain the qModel logo, copyright notices,
+  license notices, and attribution information. Any removal, concealment,
+  obscuring, replacement, or modification of such marks or notices requires
+  a separate commercial license obtained in advance from
+  Jiangsu Qiantong Technology Co., Ltd.
+
+  When reproducing, modifying, or distributing this file or derivative
+  source code, you must retain this file header notice in its entirety.
+
+  This notice is a summary of the license terms. The LICENSE file governs
+  the specific rights and obligations.
+
+  Commercial licensing inquiries: `https://docs.qmodel.tech/business/policy.html`
+-->
+
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="tech.qiantong.qmodel.module.model.dal.mapper.modelData.ModelApiMapMapper">
+
+    <resultMap type="ModelApiMapDO" id="ModelApiMapResult">
+        <result property="id"    column="id"    />
+        <result property="apiId"    column="api_id"    />
+        <result property="calcId"    column="calc_id"    />
+        <result property="name"    column="name"    />
+        <result property="validFlag"    column="valid_flag"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="creatorId"    column="creator_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updatorId"    column="updator_id"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectModelApiMapVo">
+        select id, api_id, calc_id, name, valid_flag, del_flag, create_by, creator_id, create_time, update_by, updator_id, update_time, remark from model_api_map
+    </sql>
+
+    <select id="selectModelApiMapList" parameterType="ModelApiMapDO" resultMap="ModelApiMapResult">
+        <include refid="selectModelApiMapVo"/>
+        <where>
+            <if test="apiId != null "> and api_id = #{apiId}</if>
+            <if test="calcId != null "> and calc_id = #{calcId}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="createTime != null "> and create_time = #{createTime}</if>
+        </where>
+    </select>
+
+    <select id="selectModelApiMapById" parameterType="Long" resultMap="ModelApiMapResult">
+        <include refid="selectModelApiMapVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertModelApiMap" parameterType="ModelApiMapDO">
+        insert into model_api_map
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="apiId != null">api_id,</if>
+            <if test="calcId != null">calc_id,</if>
+            <if test="name != null">name,</if>
+            <if test="validFlag != null">valid_flag,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="creatorId != null">creator_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updatorId != null">updator_id,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="apiId != null">#{apiId},</if>
+            <if test="calcId != null">#{calcId},</if>
+            <if test="name != null">#{name},</if>
+            <if test="validFlag != null">#{validFlag},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="creatorId != null">#{creatorId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updatorId != null">#{updatorId},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateModelApiMap" parameterType="ModelApiMapDO">
+        update model_api_map
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="apiId != null">api_id = #{apiId},</if>
+            <if test="calcId != null">calc_id = #{calcId},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="validFlag != null">valid_flag = #{validFlag},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="creatorId != null">creator_id = #{creatorId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updatorId != null">updator_id = #{updatorId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteModelApiMapById" parameterType="Long">
+        delete from model_api_map where id = #{id}
+    </delete>
+
+    <delete id="deleteModelApiMapByIds" parameterType="String">
+        delete from model_api_map where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

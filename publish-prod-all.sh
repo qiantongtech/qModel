@@ -1,5 +1,27 @@
 #!/bin/bash
 
+# This file is part of qModel.
+#
+# Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
+#
+# Use, reproduction, modification, and distribution of this file are
+# subject to the terms of the LICENSE file in the project root directory.
+#
+# For both commercial and non-commercial use, you must comply with the
+# requirements in LICENSE to retain the qModel logo, copyright notices,
+# license notices, and attribution information. Any removal, concealment,
+# obscuring, replacement, or modification of such marks or notices requires
+# a separate commercial license obtained in advance from
+# Jiangsu Qiantong Technology Co., Ltd.
+#
+# When reproducing, modifying, or distributing this file or derivative
+# source code, you must retain this file header notice in its entirety.
+#
+# This notice is a summary of the license terms. The LICENSE file governs
+# the specific rights and obligations.
+#
+# Commercial licensing inquiries: `https://docs.qmodel.tech/business/policy.html`
+
 # 前置步骤：
 # sql更新脚本已在数据库中执行
 # docker中mysql相关的演示站数据重置sql脚本已更新
@@ -11,8 +33,8 @@ set -e
 # ==========================================
 # 1. 配置与变量定义
 # ==========================================
-OLD_VERSION="1.4.3"
-NEW_VERSION="1.4.4"
+OLD_VERSION="1.4.4"
+NEW_VERSION="1.4.5"
 
 # 用于校验版本号的基准 pom.xml 文件（通常是根目录的）
 VERSION_CHECK_FILE="pom.xml"

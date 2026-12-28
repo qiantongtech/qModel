@@ -1,19 +1,25 @@
 <!--
-  Copyright © 2026-present Jiangsu Qiantong Technology Co., Ltd.
+  This file is part of qModel.
 
-  This file is part of qModel Module Platform (Open Source Edition).
+  Copyright (c) 2025-present Jiangsu Qiantong Technology Co., Ltd.
 
-  qModel is licensed under Apache License 2.0 with additional qModel terms.
-  You may use qModel for commercial purposes, but you may not remove, hide,
-  modify, or replace the qModel logo, copyright notices, license notices,
-  or attribution information without a separate commercial license.
+  Use, reproduction, modification, and distribution of this file are
+  subject to the terms of the LICENSE file in the project root directory.
 
-  White-label use, OEM distribution, rebranding, or presenting qModel as
-  another product requires separate commercial authorization from
+  For both commercial and non-commercial use, you must comply with the
+  requirements in LICENSE to retain the qModel logo, copyright notices,
+  license notices, and attribution information. Any removal, concealment,
+  obscuring, replacement, or modification of such marks or notices requires
+  a separate commercial license obtained in advance from
   Jiangsu Qiantong Technology Co., Ltd.
 
-  Business License: `https://qmodel.tech/`
-  See the LICENSE file in the project root for full license information.
+  When reproducing, modifying, or distributing this file or derivative
+  source code, you must retain this file header notice in its entirety.
+
+  This notice is a summary of the license terms. The LICENSE file governs
+  the specific rights and obligations.
+
+  Commercial licensing inquiries: `https://docs.qmodel.tech/business/policy.html`
 -->
 
 <template>
@@ -456,7 +462,7 @@
           选择API
         </el-button>
       </div>
-      <el-table :data="form.inputParams" border size="small" style="margin-bottom: 12px">
+      <el-table :data="form.inputParams" class="param-table" border size="small" style="margin-bottom: 12px">
         <el-table-column label="参数名" width="140">
           <template #default="scope">
             <el-input :model-value="scope.row.name" disabled placeholder="自动填充" />
@@ -512,21 +518,6 @@
           </template>
         </el-table-column>
       </el-table>
-      <div v-if="selectedApi" class="selected-api-card">
-        <div class="selected-api-icon">API</div>
-        <div class="selected-api-info">
-          <div class="selected-api-name">
-            {{ selectedApi.name }}
-            <span v-if="selectedApi.code" style="color: #999; font-weight: normal; margin-left: 8px;">({{ selectedApi.code }})</span>
-          </div>
-          <div class="selected-api-meta">
-            <dict-tag :options="requestMethodOptions" :value="selectedApi.requestMethod" style="display: inline-block; vertical-align: middle; margin-right: 5px;" />
-            {{ selectedApi.apiUrl || '-' }}
-            <span v-if="selectedApi.apiType"> · <dict-tag :options="model_data_api_type" :value="selectedApi.apiType" style="display: inline-block; vertical-align: middle;" /></span>
-          </div>
-        </div>
-        <el-button link type="danger" icon="Close" @click="clearApiSelection" />
-      </div>
       <div v-if="validateError" class="error-msg" style="margin-bottom: 20px;">
         <el-icon><Warning /></el-icon> {{ validateError }}
       </div>
@@ -539,79 +530,6 @@
       </template>
     </el-dialog>
 
-    <!-- 数据 API 选择 -->
-    <el-dialog
-      v-model="apiSelectorOpen"
-      width="800px"
-      class="dialog"
-      :append-to="$refs['app-container']"
-      destroy-on-close
-    >
-      <template #header="{ close, titleId, titleClass }">
-        <span role="heading" aria-level="2" class="el-dialog__title">
-          选择数据 API
-        </span>
-      </template>
-      <el-form :inline="true" :model="apiQuery" class="api-selector-form btn-style" @submit.prevent>
-        <el-form-item label="API 名称">
-          <el-input v-model="apiQuery.name" clearable placeholder="请输入 API 名称" class="el-form-input-width" @keyup.enter="loadApiOptions" />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" plain @click="loadApiOptions">
-            <i class="iconfont-mini icon-a-zu22377 mr5"></i>查询
-          </el-button>
-        </el-form-item>
-      </el-form>
-      <el-table
-        ref="apiTableRef"
-        v-loading="apiLoading"
-        :data="apiOptions"
-        highlight-current-row
-        row-key="id"
-        stripe
-        @row-click="handleApiSelect"
-      >
-        <el-table-column
-          label="编号"
-          align="center"
-          prop="id"
-          width="80"
-          :show-overflow-tooltip="{ effect: 'light' }"
-          sortable="custom"
-          :sort-orders="['descending', 'ascending']"
-        />
-        <el-table-column label="API 名称" prop="name" min-width="170" :show-overflow-tooltip="{ effect: 'light' }" />
-        <el-table-column label="用途" prop="description" min-width="220" :show-overflow-tooltip="{ effect: 'light' }">
-          <template #default="scope">{{ scope.row.description || scope.row.remark || '-' }}</template>
-        </el-table-column>
-        <el-table-column label="请求地址" prop="apiUrl" min-width="230" :show-overflow-tooltip="{ effect: 'light' }" />
-        <el-table-column label="请求方式" prop="requestMethod" width="110" align="center">
-          <template #default="scope">
-            <dict-tag :options="requestMethodOptions" :value="scope.row.requestMethod" />
-          </template>
-        </el-table-column>
-
-        <template #empty>
-          <div class="emptyBg">
-            <img src="@/assets/system/images/no_data/noData.png" alt="" />
-            <p>暂无可用 API</p>
-          </div>
-        </template>
-      </el-table>
-      <pagination
-        v-show="apiTotal > 0"
-        :total="apiTotal"
-        v-model:page="apiQuery.pageNum"
-        v-model:limit="apiQuery.pageSize"
-        @pagination="loadApiOptions"
-      />
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button size="mini" @click="apiSelectorOpen = false">取 消</el-button>
-          <el-button type="primary" size="mini" @click="confirmApiSelection" :disabled="!apiSelectedRow" :loading="apiExecuting">确 认</el-button>
-        </div>
-      </template>
-    </el-dialog>
 
     <!-- 详情对话框 -->
     <el-dialog
@@ -716,6 +634,15 @@
         </div>
       </template>
     </el-dialog>
+    <!-- 数据 API 字段映射 -->
+    <DataApiMappingDialog
+      v-model="mappingDialogOpen"
+      :params="mappingParams"
+      :initial-api-id="form.resourceId"
+      :existing-items="taskMappingItems"
+      :saving="mappingSaving"
+      @confirm="handleMappingConfirm"
+    />
   </div>
 </template>
 
@@ -728,6 +655,8 @@ import { listClassify } from '@/api/model/classify'
 import { getModelConfigByModelId, testModelConfig } from '@/api/model/config'
 import { listModelFileResource } from '@/api/model/modelFileResource'
 import { listModelDataApi, getModelDataApi } from '@/api/model/modelData/modelDataApi'
+import { getModelBinding, getCalcTemplate, saveTemplate, unbindBinding } from '@/api/model/modelData/modelApiMap'
+import DataApiMappingDialog from '@/components/DataApiMappingDialog/index.vue'
 import FileUpload from '@/components/FileUpload2'
 import { getSchemaDefaultValue } from '@/utils/modelSchema'
 
@@ -831,6 +760,9 @@ const apiQuery = ref({
 })
 const apiTableRef = ref(null)
 const apiExecuting = ref(false)
+const mappingDialogOpen = ref(false)
+const mappingSaving = ref(false)
+const taskMappingItems = ref([])
 
 const data = reactive({
   queryParams: {
@@ -862,6 +794,8 @@ const data = reactive({
     priority: 2,
     errorMessage: '',
     resourceId: null,
+    dataApiId: null,
+    apiMapId: null,
     resourceCode: '',
     resourceName: '',
     resourceUrl: '',
@@ -879,17 +813,15 @@ const data = reactive({
 
 const { queryParams, form, rules } = toRefs(data)
 
-const selectedApi = computed(() => {
-  if (!form.value.resourceId) return null
-  return apiOptions.value.find((item) => item.id === form.value.resourceId) || {
-    id: form.value.resourceId,
-    code: form.value.resourceCode || '',
-    name: form.value.resourceName || '已绑定数据 API',
-    apiUrl: form.value.resourceUrl || '',
-    requestMethod: form.value.resourceMethod || '',
-    apiType: form.value.resourceType || ''
-  }
-})
+const mappingParams = computed(() =>
+  (form.value.inputParams || []).map(p => ({
+    key: p.name || p.key,
+    title: p.title || p.name || p.key,
+    description: p.description || '',
+    type: p.type === 'file' ? 'File' : (p.type || 'string').charAt(0).toUpperCase() + (p.type || 'string').slice(1),
+    required: !!p.required
+  }))
+)
 
 // ========== 方法 ==========
 
@@ -979,6 +911,7 @@ function reset() {
   validateError.value = ''
   versionOptions.value = []
   inputDefaultValues.value = {}
+  taskMappingItems.value = []
   form.value = {
     id: null,
     code: '',
@@ -1000,6 +933,8 @@ function reset() {
     priority: 2,
     errorMessage: '',
     resourceId: null,
+    dataApiId: null,
+    apiMapId: null,
     resourceCode: '',
     resourceName: '',
     resourceUrl: '',
@@ -1013,56 +948,54 @@ function reset() {
 function handleDialogOpen() {
   loadModelOptions()
   loadClassifyOptions()
-  loadApiOptions()
 }
 
-/** 打开 API 选择器，选择后立即绑定，不增加确认页 */
+/** 打开字段映射弹窗 */
 function openApiSelector() {
-  apiSelectedRow.value = selectedApi.value || null
-  apiSelectorOpen.value = true
-  loadApiOptions()
+  mappingDialogOpen.value = true
 }
 
-function loadApiOptions() {
-  apiLoading.value = true
-  listModelDataApi({
-    pageNum: apiQuery.value.pageNum,
-    pageSize: apiQuery.value.pageSize,
-    name: apiQuery.value.name || undefined
-  }).then((res) => {
-    apiOptions.value = (res.data?.rows || []).filter((item) => item.validFlag !== false && item.delFlag !== true)
-    apiTotal.value = res.data?.total || 0
-    // 如果有已选中的，回显高亮
-    if (apiSelectedRow.value) {
-      nextTick(() => {
-        const row = apiOptions.value.find(item => item.id === apiSelectedRow.value.id)
-        if (row && apiTableRef.value) {
-          apiTableRef.value.setCurrentRow(row)
-        }
-      })
+function extractByPath(obj, path) {
+  if (!obj || !path) return undefined
+  let cur = obj
+  for (const seg of String(path).split('.')) {
+    if (cur === null || cur === undefined) return undefined
+    let key = seg
+    let idx = null
+    const lb = seg.indexOf('[')
+    if (lb >= 0 && seg.endsWith(']')) {
+      key = seg.slice(0, lb)
+      const n = parseInt(seg.slice(lb + 1, -1), 10)
+      idx = isNaN(n) ? null : n
     }
-  }).finally(() => {
-    apiLoading.value = false
-  })
+    if (key) {
+      if (typeof cur !== 'object' || Array.isArray(cur)) return undefined
+      cur = cur[key]
+    }
+    if (idx !== null) {
+      if (!Array.isArray(cur)) return undefined
+      cur = cur[idx]
+    }
+  }
+  return cur
 }
 
-function handleApiSelect(row) {
-  if (!row) return
-  apiSelectedRow.value = row
+function applyApiInfo(api) {
+  if (!api) return
+  form.value.resourceId = api.id
+  form.value.dataApiId = api.id
+  form.value.resourceCode = api.code || ''
+  form.value.resourceName = api.name || ''
+  form.value.resourceUrl = api.apiUrl || ''
+  form.value.resourceMethod = api.requestMethod || ''
+  form.value.resourceType = api.apiType || ''
 }
 
-async function confirmApiSelection() {
-  if (!apiSelectedRow.value) return
-  const apiId = apiSelectedRow.value.id
-
-  apiSelectorOpen.value = false
-  apiExecuting.value = true
+async function applyMappingValues(apiId, items) {
+  if (!apiId || !items || !items.length || !form.value.inputParams) return
   try {
-    // 1. 获取 API 完整详情以获取调用配置
     const apiDetailRes = await getModelDataApi(apiId)
-    const apiData = apiDetailRes.data
-
-    // 2. 构造测试请求参数
+    const apiData = apiDetailRes.data || {}
     const testPayload = {
       apiUrl: apiData.apiUrl,
       requestMethod: getRequestMethodLabel(apiData.requestMethod),
@@ -1080,71 +1013,59 @@ async function confirmApiSelection() {
       authDynamicParams: apiData.authDynParams,
       authDynamicBody: apiData.authDynBody,
       authExtractPath: apiData.authExtractPath,
-      testBody: "{}" // 默认空 Body
+      testBody: '{}'
     }
-
     const testRes = await testModelConfig(testPayload)
-
-    if (testRes.code === 200 && testRes.data && testRes.data.success) {
-      let responseObj = {}
-      try {
-        responseObj = JSON.parse(testRes.data.responseBody)
-      } catch (e) {
-        responseObj = { result: testRes.data.responseBody }
-      }
-
-      // 4. 扁平化数据并匹配
-      const flatData = flattenJson(responseObj)
-      let matchCount = 0
-
-      if (form.value.inputParams && form.value.inputParams.length > 0) {
-        form.value.inputParams.forEach(param => {
-          if (flatData[param.name] !== undefined) {
-            const val = flatData[param.name]
-            param.value = (val === null || val === undefined) ? '' : String(val)
-            matchCount++
-          }
-        })
-      }
-
-      // 5. 绑定 API 信息
-      form.value.resourceId = apiData.id
-      form.value.resourceCode = apiData.code || ''
-      form.value.resourceName = apiData.name
-      form.value.resourceUrl = apiData.apiUrl || ''
-      form.value.resourceMethod = apiData.requestMethod || ''
-      form.value.resourceType = apiData.apiType || ''
-
-      proxy.$modal.msgSuccess(`API 调用成功，已自动匹配填充 ${matchCount} 个参数`)
-    } else {
-      proxy.$modal.msgError(`API 调用失败: ${testRes.data?.errorMsg || '未知错误'}`)
+    if (!(testRes.code === 200 && testRes.data && testRes.data.success)) return
+    let responseObj
+    try {
+      responseObj = JSON.parse(testRes.data.responseBody)
+    } catch (e) {
+      responseObj = { result: testRes.data.responseBody }
     }
-  } catch (error) {
-    console.error('API 绑定并调用失败', error)
-    proxy.$modal.msgError('API 绑定失败，请检查网络或配置')
-  } finally {
-    apiExecuting.value = false
+    items.forEach(it => {
+      const val = extractByPath(responseObj, it.fieldPath)
+      if (val === undefined) return
+      const param = form.value.inputParams.find(p => (p.name || p.key) === it.paramKey)
+      if (!param) return
+      if (val !== null && typeof val === 'object') {
+        param.value = JSON.stringify(val)
+      } else {
+        param.value = val === null ? '' : (typeof val === 'number' ? val : String(val))
+      }
+    })
+  } catch (e) {
+    console.warn('按映射填充参数失败', e)
   }
 }
 
-/** 取消绑定 API */
-function clearApiSelection() {
-  form.value.resourceId = null
-  form.value.resourceCode = ''
-  form.value.resourceName = ''
-  form.value.resourceUrl = ''
-  form.value.resourceMethod = ''
-  form.value.resourceType = ''
-
-  // 清空已匹配的参数值，恢复为 Schema 中定义的默认值
-  if (form.value.inputParams && form.value.inputParams.length > 0) {
-    form.value.inputParams.forEach(param => {
-      const defaultValue = inputDefaultValues.value[param.name]
-      param.value = defaultValue !== undefined ? defaultValue : ''
-    })
+async function handleMappingConfirm(payload) {
+  mappingSaving.value = true
+  try {
+    applyApiInfo(payload.api)
+    taskMappingItems.value = payload.items || []
+    mappingDialogOpen.value = false
+    await applyMappingValues(payload.apiId, payload.items)
+    proxy.$modal.msgSuccess('已应用字段映射')
+  } finally {
+    mappingSaving.value = false
   }
+}
 
-  proxy.$modal.msgSuccess('已取消 API 绑定，并重置参数值')
+async function loadModelBinding(modelId) {
+  if (!modelId) return
+  try {
+    const res = await getModelBinding(modelId)
+    const data = res.data || {}
+    if (!data.dataApiId) return
+    const apiRes = await getModelDataApi(data.dataApiId)
+    const api = apiRes.data || { id: data.dataApiId }
+    applyApiInfo(api)
+    taskMappingItems.value = data.template?.items || []
+    await applyMappingValues(data.dataApiId, taskMappingItems.value)
+  } catch (e) {
+    console.warn('加载模型映射失败', e)
+  }
 }
 
 /** 加载模型选项 */
@@ -1194,7 +1115,10 @@ function handleClassifyChange(classifyId) {
   form.value.calcType = null
   form.value.inputParams = []
   form.value.resourceId = null
+  form.value.dataApiId = null
+  form.value.apiMapId = null
   form.value.resourceName = ''
+  taskMappingItems.value = []
   apiOptions.value = []
 }
 
@@ -1208,9 +1132,23 @@ function handleModelChange(modelId) {
     form.value.calcType = null
     form.value.inputParams = []
     form.value.resourceId = null
+    form.value.dataApiId = null
+    form.value.apiMapId = null
     form.value.resourceName = ''
+    taskMappingItems.value = []
     return
   }
+
+  // 切换模型时先清空旧的 API 绑定，随后按模型绑定重新填充
+  taskMappingItems.value = []
+  form.value.resourceId = null
+  form.value.dataApiId = null
+  form.value.apiMapId = null
+  form.value.resourceCode = ''
+  form.value.resourceName = ''
+  form.value.resourceUrl = ''
+  form.value.resourceMethod = ''
+  form.value.resourceType = ''
 
   // 1. 填充模型基本信息
   const model = modelOptions.value.find((m) => m.id === modelId)
@@ -1265,6 +1203,7 @@ function handleModelChange(modelId) {
       } else {
         form.value.inputParams = []
       }
+      loadModelBinding(modelId)
     }).catch(() => {
       form.value.inputParams = []
     })
@@ -1273,6 +1212,7 @@ function handleModelChange(modelId) {
     getModelConfigByModelId(modelId).then((res) => {
       const config = res.data && res.data.rows ? res.data.rows[0] : (res.data || {})
       parseInputSchema(config.inputSchema)
+      loadModelBinding(modelId)
     }).catch(() => {
       form.value.inputParams = []
     })
@@ -1371,6 +1311,8 @@ function handleUpdate(row) {
       priority: data.priority ?? 2,
       errorMessage: data.errorMessage || '',
       resourceId: data.resourceId || null,
+      dataApiId: data.dataApiId || null,
+      apiMapId: data.apiMapId || null,
       resourceCode: data.resourceCode || '',
       resourceName: data.resourceName || '',
       resourceUrl: data.resourceUrl || '',
@@ -1382,6 +1324,17 @@ function handleUpdate(row) {
     }
     title.value = '修改计算任务'
     open.value = true
+    if (data.id) {
+      getCalcTemplate(data.id).then(tplRes => {
+        const tpl = tplRes.data
+        if (tpl && tpl.items) {
+          taskMappingItems.value = tpl.items
+          if (tpl.apiId) {
+            applyApiInfo({ id: tpl.apiId, name: form.value.resourceName, code: form.value.resourceCode, apiUrl: form.value.resourceUrl, requestMethod: form.value.resourceMethod, apiType: form.value.resourceType })
+          }
+        }
+      }).catch(() => {})
+    }
   })
 }
 
@@ -1477,6 +1430,8 @@ async function submitForm() {
 
   // 3. 提交数据
   const submitData = { ...form.value }
+  submitData.dataApiId = form.value.resourceId || null
+  submitData.apiMapId = form.value.apiMapId || null
   if (Array.isArray(submitData.inputParams)) {
     // 统一补齐 paramCode（执行引擎按该字段读取入参名），避免只存 name/key 时参数被丢弃
     const params = submitData.inputParams.map((item) => ({
@@ -1497,12 +1452,25 @@ async function submitForm() {
   }
 
   try {
+    let savedId = form.value.id
     if (form.value.id) {
       await updateCalc(submitData)
       proxy.$modal.msgSuccess('修改成功')
     } else {
-      await addCalc(submitData)
+      const addRes = await addCalc(submitData)
+      const newId = addRes?.data
+      savedId = (typeof newId === 'number' || typeof newId === 'string') ? newId : null
       proxy.$modal.msgSuccess('提交成功')
+    }
+    // 任务保存后复制一份任务私有映射（不影响模型）
+    if (savedId && form.value.resourceId) {
+      await saveTemplate({
+        apiId: form.value.resourceId,
+        calcId: savedId,
+        items: taskMappingItems.value || []
+      })
+    } else if (savedId && form.value.id) {
+      await unbindBinding({ calcId: savedId })
     }
     open.value = false
     getList()
@@ -1645,47 +1613,14 @@ getList()
   align-items: center;
 }
 
-.selected-api-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  margin-bottom: 12px;
-  border: 1px solid #dbe8fa;
-  background: #f7faff;
-}
-
-.selected-api-icon {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  color: var(--el-color-primary);
-  background: #e6f0ff;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.selected-api-info {
-  min-width: 0;
-  flex: 1;
-}
-
-.selected-api-name {
-  color: #26364b;
-  font-weight: 600;
-}
-
-.selected-api-meta {
-  margin-top: 4px;
-  color: #7d8b9c;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .api-selector-form {
   margin-bottom: 14px;
+}
+
+.param-table {
+  :deep(.el-input-number .el-input__inner) {
+    text-align: left;
+  }
 }
 
 :deep(.calc-dialog.el-dialog) {
