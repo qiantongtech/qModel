@@ -249,6 +249,7 @@ const typeOptions = [
   { label: "String", value: "string" },
   { label: "Integer", value: "integer" },
   { label: "Number", value: "number" },
+  { label: "Boolean", value: "boolean" },
   { label: "File", value: "file" },
 ];
 
@@ -371,6 +372,14 @@ const buildTestPayload = () => {
         try {
           value = JSON.parse(value);
         } catch (e) {}
+      } else if (fieldType === 'boolean' && typeof value === 'string') {
+        // 文本框输入的是字符串，按 schema 转成布尔；无法识别时保留原值交由 ajv 报错
+        const boolText = value.trim().toLowerCase();
+        if (boolText === 'true') {
+          value = true;
+        } else if (boolText === 'false') {
+          value = false;
+        }
       }
       payload[key] = value;
     }

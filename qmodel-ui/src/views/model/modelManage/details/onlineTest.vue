@@ -355,6 +355,7 @@ const typeOptions = [
   { label: "String", value: "string" },
   { label: "Integer", value: "integer" },
   { label: "Number", value: "number" },
+  { label: "Boolean", value: "boolean" },
   { label: "File", value: "file" },
 ];
 
@@ -617,6 +618,14 @@ async function applyMappingValues(apiId, items) {
         // 入参要求数字：API 即使返回字符串数字也要转成 number，否则 AJV 报 must be number
         const num = Number(val)
         formValues[it.paramKey] = Number.isNaN(num) ? String(val) : num
+      } else if (schemaType === 'boolean') {
+        // 入参要求布尔：避免回填成字符串 "true"/"false"，否则 AJV 报 must be boolean
+        if (typeof val === 'boolean') {
+          formValues[it.paramKey] = val
+        } else {
+          const boolText = String(val).trim().toLowerCase()
+          formValues[it.paramKey] = boolText === 'true' ? true : (boolText === 'false' ? false : String(val))
+        }
       } else {
         formValues[it.paramKey] = String(val)
       }
@@ -709,6 +718,14 @@ const buildTestPayload = () => {
         try {
           value = JSON.parse(value);
         } catch (e) {
+        }
+      } else if (fieldType === 'boolean' && typeof value === 'string') {
+        // 文本框输入的是字符串，按 schema 转成布尔；无法识别时保留原值交由 ajv 报错
+        const boolText = value.trim().toLowerCase();
+        if (boolText === 'true') {
+          value = true;
+        } else if (boolText === 'false') {
+          value = false;
         }
       }
 
