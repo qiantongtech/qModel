@@ -508,6 +508,7 @@
               <el-option label="String" value="string" />
               <el-option label="Integer" value="integer" />
               <el-option label="Number" value="number" />
+              <el-option label="Boolean" value="boolean" />
               <el-option label="File" value="file" />
             </el-select>
           </template>
@@ -1030,6 +1031,14 @@ async function applyMappingValues(apiId, items) {
       if (!param) return
       if (val !== null && typeof val === 'object') {
         param.value = JSON.stringify(val)
+      } else if (param.type === 'boolean') {
+        // 入参要求布尔：避免回填成字符串 "true"/"false"
+        if (typeof val === 'boolean') {
+          param.value = val
+        } else {
+          const boolText = String(val).trim().toLowerCase()
+          param.value = boolText === 'true' ? true : (boolText === 'false' ? false : String(val))
+        }
       } else {
         param.value = val === null ? '' : (typeof val === 'number' ? val : String(val))
       }
@@ -1434,10 +1443,20 @@ async function submitForm() {
   submitData.apiMapId = form.value.apiMapId || null
   if (Array.isArray(submitData.inputParams)) {
     // 统一补齐 paramCode（执行引擎按该字段读取入参名），避免只存 name/key 时参数被丢弃
-    const params = submitData.inputParams.map((item) => ({
-      ...item,
-      paramCode: item.paramCode || item.name || item.key
-    }))
+    const params = submitData.inputParams.map((item) => {
+      let value = item.value
+      // 布尔类型参数在文本框里输入的是字符串，提交前转成布尔
+      if (item.type === 'boolean' && typeof value === 'string') {
+        const boolText = value.trim().toLowerCase()
+        if (boolText === 'true') value = true
+        else if (boolText === 'false') value = false
+      }
+      return {
+        ...item,
+        value,
+        paramCode: item.paramCode || item.name || item.key
+      }
+    })
     submitData.inputParams = JSON.stringify({ params })
   }
   if (!submitData.code) {

@@ -557,7 +557,10 @@ public class ModelFileResourceServiceImpl extends ServiceImpl<ModelFileResourceM
             String key = entry.getKey();
             Object value = entry.getValue();
 
-            if (value != null) {
+            if (value instanceof Boolean) {
+                // 布尔值保持原类型，避免 Python 脚本收到字符串 "true"/"false"
+                processedParam.put(key, value);
+            } else if (value != null) {
                 String strValue = String.valueOf(value);
                 String resolvedPath = resolveFilePath(strValue);
                 processedParam.put(key, resolvedPath);

@@ -154,6 +154,7 @@ public class ModelFileResourceDepsCheckHandler {
                         buildLogBuilder.toString()
                 );
                 updateStatus(fileResourceId, ImageBuildStatusEnum.SUCCESS.getStatus(), scriptPath, depsPath);
+                updateModelStatus(fileResource.getModelId(), ModelStatusEnum.CUT_IN.getStatus());
                 return;
             }
 
